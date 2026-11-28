@@ -1,0 +1,46 @@
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: cloudpulse-backend
+    environment:
+      MONGODB_URL: mongodb://cloudpulse-mongodb:27017
+      DATABASE_URL: postgresql+psycopg://cloudpulse_user:cloudpulse_local_dev@cloudpulse-postgres:5432/cloudpulse_db
+    ports:
+      - "8001:8001"
+    networks:
+      - cloudpulse-network
+    restart: unless-stopped
+
+  gateway:
+    build:
+      context: ./gateway
+    container_name: cloudpulse-gateway
+    environment:
+      PORT: 3000
+      TELEMETRY_SERVICE_URL: http://backend:8001
+    ports:
+      - "3000:3000"
+    networks:
+      - cloudpulse-network
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: cloudpulse-frontend
+    ports:
+      - "5173:80"
+    networks:
+      - cloudpulse-network
+    depends_on:
+      - gateway
+    restart: unless-stopped
+
+networks:
+  cloudpulse-network:
+    external: true

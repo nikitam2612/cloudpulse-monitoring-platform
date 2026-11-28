@@ -1,0 +1,11 @@
+
+.venv
+__pycache__
+.pytest_cache
+.git
+node_modules
+frontend/node_modules
+frontend/dist
+gateway/node_modules
+**/.env
+**/saved_models

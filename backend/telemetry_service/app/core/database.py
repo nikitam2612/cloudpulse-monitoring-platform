@@ -1,8 +1,13 @@
 
+import os
+
 from pymongo import MongoClient
 from pymongo.errors import ConnectionFailure
 
-MONGODB_URL = "mongodb://127.0.0.1:27018"
+MONGODB_URL = os.getenv(
+    "MONGODB_URL",
+    "mongodb://127.0.0.1:27018",
+)
 
 client = MongoClient(
     MONGODB_URL,
