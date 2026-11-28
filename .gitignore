@@ -41,3 +41,6 @@ coverage.xml
 # Temporary files
 *.tmp
 *.bak
+
+# Generated machine learning models
+backend/analytics/saved_models/

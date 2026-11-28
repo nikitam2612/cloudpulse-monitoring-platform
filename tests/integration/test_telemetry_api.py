@@ -23,6 +23,8 @@ class FakeTelemetryCollection:
 
 @pytest.fixture
 def client(monkeypatch):
+    """Create an isolated test client with temporary databases."""
+
     # Create an isolated in-memory SQLite database.
     test_engine = create_engine(
         "sqlite://",
@@ -54,6 +56,14 @@ def client(monkeypatch):
     monkeypatch.setattr(
         "app.api.routes.telemetry_collection",
         fake_collection,
+    )
+
+    # Disable the real ML model by default.
+    # This keeps rule-based tests independent of saved model files.
+    # Individual ML tests override this mock with simulated predictions.
+    monkeypatch.setattr(
+        "app.api.routes.anomaly_model_manager.detect",
+        lambda records: None,
     )
 
     # Register a service in the temporary database.
@@ -164,7 +174,6 @@ def test_invalid_telemetry_is_rejected(client):
     )
 
     assert response.status_code == 422
-
 
 
 def test_ml_anomaly_creates_incident(client, monkeypatch):
